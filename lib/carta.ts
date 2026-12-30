@@ -39,7 +39,9 @@ export type Seccion = { id: string; nombre: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function etiquetaAnada(tipo: TipoAnada | null, anio: number | null): string | null {
+/** Año de un vino, o nombre de la variante de una comida (spec 020); null si no lleva. */
+export function etiquetaAnada(tipo: TipoAnada | null, anio: number | null, variante: string | null = null): string | null {
+  if (variante) return variante;
   return tipo === "con_anio" && anio !== null ? String(anio) : null;
 }
 
@@ -66,7 +68,7 @@ export function agruparPorProducto(filas: FilaCarta[]): Producto[] {
     }
     producto.anadas.push({
       id: fila.anada_id!,
-      etiqueta: etiquetaAnada(fila.anada_tipo, fila.anio),
+      etiqueta: etiquetaAnada(fila.anada_tipo, fila.anio, fila.variante),
       precio: fila.precio,
     });
     producto.anios.push(fila.anio);
@@ -74,11 +76,15 @@ export function agruparPorProducto(filas: FilaCarta[]): Producto[] {
 
   return [...productos.values()].map(({ anios, anadas, ...producto }) => ({
     ...producto,
-    anadas: anadas
-      .map((anada, i) => ({ anada, anio: anios[i] }))
-      // Más nueva primero; las que no tienen año, al final.
-      .sort((a, b) => (b.anio ?? -Infinity) - (a.anio ?? -Infinity))
-      .map(({ anada }) => anada),
+    anadas:
+      producto.tipo === "comida"
+        ? // Comidas: de la variante más barata a la más cara (Unidad, Media docena, Docena).
+          [...anadas].sort((a, b) => (a.precio ?? Infinity) - (b.precio ?? Infinity))
+        : anadas
+            .map((anada, i) => ({ anada, anio: anios[i] }))
+            // Más nueva primero; las que no tienen año, al final.
+            .sort((a, b) => (b.anio ?? -Infinity) - (a.anio ?? -Infinity))
+            .map(({ anada }) => anada),
   }));
 }
 

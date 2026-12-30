@@ -1,6 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ListaAnadas } from "@/components/ListaAnadas";
 import type { Producto } from "@/lib/carta";
+import { urlFoto } from "@/lib/fotos";
 
 export function subtituloProducto(producto: Pick<Producto, "bodega" | "varietal">) {
   return [producto.bodega, producto.varietal].filter(Boolean).join(" · ");
@@ -22,6 +24,22 @@ export function TarjetaProducto({ producto, nivel = 2, posicion = 0 }: { product
         </Link>
       </Titulo>
       {subtitulo && <p className="text-sm text-texto-suave">{subtitulo}</p>}
+      {/* Spec 020: las comidas se eligen por la foto: en la sección muestran foto y descripción. */}
+      {producto.tipo === "comida" && (producto.fotoPath || producto.descripcion) && (
+        <div className="mt-1 mb-2 flex items-start gap-3">
+          {producto.fotoPath && (
+            <Image
+              src={urlFoto(producto.fotoPath)}
+              alt={producto.nombre}
+              width={192}
+              height={144}
+              sizes="96px"
+              className="h-18 w-24 shrink-0 rounded-md bg-superficie object-cover"
+            />
+          )}
+          {producto.descripcion && <p className="min-w-0 text-sm leading-relaxed text-texto-suave">{producto.descripcion}</p>}
+        </div>
+      )}
       <ListaAnadas anadas={producto.anadas} />
     </article>
   );

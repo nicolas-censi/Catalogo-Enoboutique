@@ -23,6 +23,8 @@ export async function pedirSugerencia(productoId: string): Promise<{ error: stri
   await exigirPersonal();
   const supabase = await crearClienteServidor();
   if (!(await iaActiva(supabase))) return { error: t.apagada };
+  const producto = await supabase.from("productos").select("tipo").eq("id", productoId).maybeSingle();
+  if (producto.data?.tipo === "comida") return { error: t.comida };
   const activa = await supabase
     .from("sugerencias")
     .select("id, estado")

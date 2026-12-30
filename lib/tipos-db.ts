@@ -20,6 +20,7 @@ export type Database = {
           es_varietal: boolean
           expansion: string
         }
+        ComputedFields: never
         Insert: {
           abreviatura: string
           es_varietal?: boolean
@@ -39,6 +40,7 @@ export type Database = {
           cambiada_por: string | null
           id: number
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           cambiada_en?: string | null
@@ -57,38 +59,42 @@ export type Database = {
         Row: {
           actualizado_en: string
           anio: number | null
-          codigo_tango: string
+          codigo_tango: string | null
           creado_en: string
-          descripcion_tango: string
+          descripcion_tango: string | null
           en_stock: boolean
           id: string
           precio: number | null
           producto_id: string
           tipo: Database["public"]["Enums"]["tipo_anada"]
+          variante: string | null
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string
           anio?: number | null
-          codigo_tango: string
+          codigo_tango?: string | null
           creado_en?: string
-          descripcion_tango: string
+          descripcion_tango?: string | null
           en_stock?: boolean
           id?: string
           precio?: number | null
           producto_id: string
           tipo: Database["public"]["Enums"]["tipo_anada"]
+          variante?: string | null
         }
         Update: {
           actualizado_en?: string
           anio?: number | null
-          codigo_tango?: string
+          codigo_tango?: string | null
           creado_en?: string
-          descripcion_tango?: string
+          descripcion_tango?: string | null
           en_stock?: boolean
           id?: string
           precio?: number | null
           producto_id?: string
           tipo?: Database["public"]["Enums"]["tipo_anada"]
+          variante?: string | null
         }
         Relationships: [
           {
@@ -123,13 +129,14 @@ export type Database = {
           nombre: string
           nombre_orden: string | null
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string
           codigo_tango?: string | null
           creado_en?: string
           id?: string
           nombre: string
-          nombre_orden?: string | null
+          nombre_orden?: never
         }
         Update: {
           actualizado_en?: string
@@ -137,7 +144,7 @@ export type Database = {
           creado_en?: string
           id?: string
           nombre?: string
-          nombre_orden?: string | null
+          nombre_orden?: never
         }
         Relationships: []
       }
@@ -147,6 +154,7 @@ export type Database = {
           creado_en: string
           producto_id: string
         }
+        ComputedFields: never
         Insert: {
           codigo: string
           creado_en?: string
@@ -188,15 +196,16 @@ export type Database = {
           creada_por: string | null
           estado: string
           id: string
-          plan: Json
+          plan: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           aplicada_en?: string | null
           creada_en?: string
           creada_por?: string | null
           estado?: string
           id?: string
-          plan: Json
+          plan: NonNullable<Json>
         }
         Update: {
           aplicada_en?: string | null
@@ -204,7 +213,7 @@ export type Database = {
           creada_por?: string | null
           estado?: string
           id?: string
-          plan?: Json
+          plan?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -215,6 +224,7 @@ export type Database = {
           id: number
           logo_path: string | null
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string
           bienvenida?: string | null
@@ -235,6 +245,7 @@ export type Database = {
           rol: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           creado_en?: string
           rol: string
@@ -262,6 +273,7 @@ export type Database = {
           varietal: string | null
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string
           bodega_id?: string | null
@@ -315,6 +327,7 @@ export type Database = {
           orden: number
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           creado_en?: string
           id?: string
@@ -341,6 +354,7 @@ export type Database = {
           seccion_padre_id: string | null
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string
           creado_en?: string
@@ -380,7 +394,7 @@ export type Database = {
           foto_path: string | null
           foto_sitio: string | null
           foto_url_origen: string | null
-          fuentes: Json
+          fuentes: NonNullable<Json>
           id: string
           intentos: number
           motivo_sin_descripcion: string | null
@@ -394,6 +408,7 @@ export type Database = {
           tokens_salida: number | null
           tomada_en: string | null
         }
+        ComputedFields: never
         Insert: {
           busquedas?: number | null
           costo_usd?: number | null
@@ -404,7 +419,7 @@ export type Database = {
           foto_path?: string | null
           foto_sitio?: string | null
           foto_url_origen?: string | null
-          fuentes?: Json
+          fuentes?: NonNullable<Json>
           id?: string
           intentos?: number
           motivo_sin_descripcion?: string | null
@@ -428,7 +443,7 @@ export type Database = {
           foto_path?: string | null
           foto_sitio?: string | null
           foto_url_origen?: string | null
-          fuentes?: Json
+          fuentes?: NonNullable<Json>
           id?: string
           intentos?: number
           motivo_sin_descripcion?: string | null
@@ -489,8 +504,10 @@ export type Database = {
           subseccion_id: string | null
           subseccion_nombre: string | null
           subseccion_orden: number | null
+          variante: string | null
           varietal: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       carta_secciones: {
@@ -499,6 +516,7 @@ export type Database = {
           nombre: string | null
           orden: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       productos_admin: {
@@ -521,6 +539,7 @@ export type Database = {
           varietal: string | null
           visible: boolean | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "productos_seccion_id_fkey"
@@ -566,6 +585,7 @@ export type Database = {
           seccion_id: string
           seccion_nombre: string
           seccion_orden: number
+          variante: string
           varietal: string
         }[]
       }
@@ -591,6 +611,7 @@ export type Database = {
           subseccion_id: string | null
           subseccion_nombre: string | null
           subseccion_orden: number | null
+          variante: string | null
           varietal: string | null
         }[]
         SetofOptions: {
@@ -609,8 +630,8 @@ export type Database = {
           movidos: number
         }[]
       }
-      es_encargado: { Args: never; Returns: boolean }
-      es_personal: { Args: never; Returns: boolean }
+      es_encargado: { Args: Record<PropertyKey, never>; Returns: boolean }
+      es_personal: { Args: Record<PropertyKey, never>; Returns: boolean }
       normalizar_busqueda: { Args: { texto: string }; Returns: string }
       ordenar_destacados: {
         Args: { ids: string[]; seccion: string }
@@ -619,7 +640,7 @@ export type Database = {
       ordenar_promociones: { Args: { ids: string[] }; Returns: undefined }
       ordenar_secciones: { Args: { ids: string[] }; Returns: undefined }
       resumen_ia_mes: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           busquedas: number
           costo_usd: number
@@ -641,7 +662,7 @@ export type Database = {
           foto_path: string | null
           foto_sitio: string | null
           foto_url_origen: string | null
-          fuentes: Json
+          fuentes: NonNullable<Json>
           id: string
           intentos: number
           motivo_sin_descripcion: string | null
@@ -672,7 +693,7 @@ export type Database = {
         | "aprobada"
         | "descartada"
       tipo_anada: "con_anio" | "sin_especificar" | "sin_anada"
-      tipo_producto: "vino" | "destilado" | "aceite" | "almacen"
+      tipo_producto: "vino" | "destilado" | "aceite" | "almacen" | "comida"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -809,7 +830,7 @@ export const Constants = {
         "descartada",
       ],
       tipo_anada: ["con_anio", "sin_especificar", "sin_anada"],
-      tipo_producto: ["vino", "destilado", "aceite", "almacen"],
+      tipo_producto: ["vino", "destilado", "aceite", "almacen", "comida"],
     },
   },
 } as const

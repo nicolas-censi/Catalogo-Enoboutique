@@ -8,7 +8,7 @@ type Publico = Database["public"];
 describe("tipos generados de la base", () => {
   it("incluyen los enums del modelo", () => {
     expectTypeOf<Publico["Enums"]["tipo_producto"]>().toEqualTypeOf<
-      "vino" | "destilado" | "aceite" | "almacen"
+      "vino" | "destilado" | "aceite" | "almacen" | "comida"
     >();
     expectTypeOf<Publico["Enums"]["tipo_anada"]>().toEqualTypeOf<
       "con_anio" | "sin_especificar" | "sin_anada"
