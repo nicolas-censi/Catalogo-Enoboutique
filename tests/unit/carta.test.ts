@@ -69,3 +69,23 @@ describe("agruparPorProducto", () => {
     expect(agruparPorProducto([])).toEqual([]);
   });
 });
+
+describe("comidas en la carta (spec 020, CA-3)", () => {
+  it("la etiqueta de cada fila es la variante, y van de la más barata a la más cara", () => {
+    const comida = (variante: string | null, precio: number) =>
+      fila("e1", null, { producto_tipo: "comida", bodega_nombre: null, varietal: null, anada_id: `e1-${variante}`, anada_tipo: "sin_anada", variante, precio });
+    const [empanada] = agruparPorProducto([comida("Docena", 27000), comida("Unidad", 2500), comida("Media docena", 14000)]);
+    expect(empanada.anadas.map((a) => [a.etiqueta, a.precio])).toEqual([
+      ["Unidad", 2500],
+      ["Media docena", 14000],
+      ["Docena", 27000],
+    ]);
+  });
+
+  it("con una sola variante sin nombre, solo el precio", () => {
+    const [picada] = agruparPorProducto([
+      fila("p1", null, { producto_tipo: "comida", bodega_nombre: null, varietal: null, anada_tipo: "sin_anada", variante: null, precio: 18000 }),
+    ]);
+    expect(picada.anadas).toEqual([{ id: "p1-null", etiqueta: null, precio: 18000 }]);
+  });
+});

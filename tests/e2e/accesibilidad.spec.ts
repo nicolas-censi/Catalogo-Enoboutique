@@ -21,6 +21,9 @@ const pantallas = ["inicio", "sección", "detalle", "busqueda", "sin resultados"
 for (const pantalla of pantallas) {
   test(`${pantalla}: axe no reporta errores graves`, async ({ page }) => {
     await irA(page, pantalla);
+    // Que terminen las animaciones de entrada: a mitad del fundido el texto todavía es
+    // semitransparente y axe mediría un contraste que el cliente no ve.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => null))));
     const { violations } = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       // Next.js 16 deja la página anterior oculta en memoria: se revisa la visible.
