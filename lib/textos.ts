@@ -178,6 +178,7 @@ export const textos = {
       eligiAlgo: "Elegí la descripción, la foto o las dos.",
       yaRevisada: "Esta sugerencia ya se revisó. Volvé a cargar la página.",
       apagada: "Las sugerencias por IA están apagadas.",
+      comida: "Las comidas no usan sugerencias por IA: subí una foto del plato del local.",
       apagadaVendedor: "Pedile al encargado que las prenda.",
       prenderlas: "Prenderlas",
       revisar: "Revisar",
@@ -192,7 +193,7 @@ export const textos = {
       cancelar: "Cancelar",
       pidiendo: "Pidiendo…",
       reintentadas: (n: number) => `Listo. ${n === 1 ? "Se volvió a pedir 1 sugerencia" : `Se volvieron a pedir ${n} sugerencias`}.`,
-      ningunoParaPedir: "Todos los elegidos ya tienen descripción y foto, o ya tienen una sugerencia pedida.",
+      ningunoParaPedir: "Ninguno de los elegidos necesita una sugerencia: ya tienen descripción y foto, ya tienen una pedida o son comidas.",
       encolados: (n: number) =>
         `Listo. ${n === 1 ? "La sugerencia va" : `Las ${n} sugerencias van`} a ir llegando a Para revisar. Se procesan de a tandas, hasta 400 por día.`,
       encoladosConResto: (n: number, resto: number) =>

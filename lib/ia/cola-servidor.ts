@@ -71,7 +71,8 @@ export async function candidatos(cliente: Cliente, ids: string[], incluirComplet
   for (let i = 0; i < ids.length; i += TANDA) {
     const parte = ids.slice(i, i + TANDA);
     const [p, s] = await Promise.all([
-      cliente.from("productos").select("id, descripcion, foto_path").in("id", parte),
+      // Las comidas no se piden a la IA (spec 020, CA-4): su foto tiene que ser la del plato.
+      cliente.from("productos").select("id, descripcion, foto_path").in("id", parte).neq("tipo", "comida"),
       cliente.from("sugerencias").select("producto_id").in("producto_id", parte).in("estado", ["en_cola", "procesando", "lista"]),
     ]);
     if (p.error) throw p.error;

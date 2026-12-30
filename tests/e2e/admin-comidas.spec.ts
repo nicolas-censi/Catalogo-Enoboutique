@@ -76,3 +76,24 @@ test("CA-1 y CA-2: crea una comida (sin bodega ni varietal) y le carga dos varia
     ["Docena", 27000, false, null],
   ]);
 });
+
+test("CA-4: una comida no ofrece Sugerir con IA y los pedidos de a muchos la dejan afuera", async ({ page, context }) => {
+  await admin.from("ajustes_ia").update({ activa: true }).eq("id", 1);
+  try {
+    const nombre = `Picada patagónica ${prefijo}`;
+    const id = (await admin.from("productos").insert({ tipo: "comida", nombre, seccion_id: seccionId }).select().single()).data!.id;
+    await entrarComo(context, "vendedor");
+    await page.goto(`/admin/productos/${id}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(nombre);
+    await expect(page.getByRole("button", { name: "Sugerir con IA" })).toHaveCount(0);
+
+    await page.goto(`/admin?q=${encodeURIComponent(nombre)}`);
+    await page.getByRole("button", { name: "Elegir varios" }).click();
+    await page.getByRole("checkbox", { name: `Elegir ${nombre}` }).check();
+    await page.getByRole("button", { name: "Sugerir con IA" }).click();
+    await expect(page.getByRole("dialog").getByText(/^Ninguno de los elegidos necesita una sugerencia/)).toBeVisible();
+    expect((await admin.from("sugerencias").select("id").eq("producto_id", id)).data).toEqual([]);
+  } finally {
+    await admin.from("ajustes_ia").update({ activa: false }).eq("id", 1);
+  }
+});

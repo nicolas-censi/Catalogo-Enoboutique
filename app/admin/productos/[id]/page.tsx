@@ -67,11 +67,14 @@ async function Ficha({ params, searchParams, esEncargado }: { params: Promise<{ 
         <AccionesFicha productoId={producto.id} nombre={producto.nombre} anadas={producto.anadas.length} />
       </div>
 
-      <section aria-label={t.sugerencias.titulo} className="mt-4">
-        <ZonaSugerencia>
-          <SugerenciaProducto revisar={parametros.revisar === "1"} esEncargado={esEncargado} productoId={producto.id} nombre={producto.nombre} descripcionActual={producto.descripcion} fotoActual={producto.foto_path} />
-        </ZonaSugerencia>
-      </section>
+      {/* Spec 020, CA-4: las comidas no usan la IA (la foto tiene que ser la del plato). */}
+      {producto.tipo !== "comida" && (
+        <section aria-label={t.sugerencias.titulo} className="mt-4">
+          <ZonaSugerencia>
+            <SugerenciaProducto revisar={parametros.revisar === "1"} esEncargado={esEncargado} productoId={producto.id} nombre={producto.nombre} descripcionActual={producto.descripcion} fotoActual={producto.foto_path} />
+          </ZonaSugerencia>
+        </section>
+      )}
 
       <div className="mt-6">
         <Pestanas
