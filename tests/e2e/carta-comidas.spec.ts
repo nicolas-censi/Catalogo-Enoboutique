@@ -40,6 +40,12 @@ test("en la sección: nombre, descripción y variantes con precio (sin las que n
   await page.goto(`/seccion/${ids.seccion}`);
   const plato = page.getByRole("article").filter({ hasText: nombre });
   await expect(plato.getByRole("heading")).toHaveText(nombre);
+  // A diferencia de los vinos, en la sección las comidas muestran foto y descripción.
+  await expect(plato).toContainText("De carne cortada a cuchillo, al horno de barro.");
+  const foto = plato.getByRole("img");
+  await expect(foto).toBeVisible();
+  // En la sección las fotos cargan con demora (lazy): se espera a que terminen.
+  await expect.poll(() => foto.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   await expect(plato).toContainText("Unidad");
   await expect(plato).toContainText("$ 2.500");
   await expect(plato).toContainText("Docena");

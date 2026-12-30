@@ -1,6 +1,6 @@
 # 020 – Comidas en la carta (empanadas, picadas)
 
-**Estado:** Aprobada (2026-12-30)
+**Estado:** Implementada (2026-12-30)
 
 ## Objetivo
 Sumar a la carta los platos que se sirven en el local (empanadas, picadas y similares),

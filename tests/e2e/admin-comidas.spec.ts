@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { clienteAdmin, limpiarDatos, limpiarUsuarios, prefijo } from "../db/ayudante";
 import { entrarComo } from "./ayudante-admin";
+import { desborde, erroresGraves, tocablesChicos } from "./chequeos-celular";
 
 // Spec 020: comidas (empanadas, picadas) con variantes de precio, desde el panel.
 test.use({ viewport: { width: 1366, height: 768 }, isMobile: false, hasTouch: false });
@@ -96,4 +97,24 @@ test("CA-4: una comida no ofrece Sugerir con IA y los pedidos de a muchos la dej
   } finally {
     await admin.from("ajustes_ia").update({ activa: false }).eq("id", 1);
   }
+});
+
+test.describe("CA-4 de la spec (T5): en el celular", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("la ficha de una comida y su pestaña Precios: sin errores graves, sin scroll horizontal y con botones de 44 px", async ({ page, context }) => {
+    const id = (await admin.from("productos").insert({ tipo: "comida", nombre: `Tabla de quesos ${prefijo}`, seccion_id: seccionId }).select().single()).data!.id;
+    await admin.from("anadas").insert([
+      { producto_id: id, tipo: "sin_anada", variante: "Para 2", precio: 18000, en_stock: true },
+      { producto_id: id, tipo: "sin_anada", variante: "Para 4", precio: 32000, en_stock: true },
+    ]);
+    await entrarComo(context, "vendedor");
+    for (const ruta of [`/admin/productos/${id}`, `/admin/productos/${id}?pestana=anadas`]) {
+      await page.goto(ruta);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Tabla de quesos ${prefijo}`);
+      expect(await erroresGraves(page)).toEqual([]);
+      expect(await desborde(page)).toBeLessThanOrEqual(0);
+      expect(await tocablesChicos(page)).toEqual([]);
+    }
+  });
 });

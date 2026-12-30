@@ -5,9 +5,8 @@ const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL
   : null;
 
 const nextConfig: NextConfig = {
-  // Solo en desarrollo: el indicador de Next (ahora una pastilla con "Insights") tapa la
-  // barra del panel en el celular e intercepta los toques en los tests. Los errores se
-  // siguen mostrando en su ventana.
+  // Solo afecta al servidor de desarrollo: sin esto, el indicador de Next intercepta los
+  // toques sobre la barra del panel en el celular (y los tests e2e no pueden tocarla).
   devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,

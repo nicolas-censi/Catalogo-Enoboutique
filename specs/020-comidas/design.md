@@ -27,6 +27,8 @@
 ## Carta
 - `TarjetaProducto` y la página del producto: la etiqueta de cada fila es la variante
   (o el año para los vinos). Sin bodega · varietal para las comidas.
+- En la sección, a diferencia de los vinos, cada comida muestra una foto chica y la
+  descripción (se eligen por la foto). Las variantes van de la más barata a la más cara.
 - Orden: sin cambios en la consulta (sin bodega, ordena por precio).
 
 ## Importación
