@@ -37,8 +37,9 @@ export function traducirError(error: ErrorBase, contexto: ContextoError = {}): s
       return `El código ${valores[0] ?? contexto.codigoBarras} ya es de ${contexto.productoDelCodigo ?? "otro producto"}.`;
     }
     if (mensaje.includes("bodegas_nombre_key")) return `Ya existe la bodega ${valores[0] ?? contexto.bodega}.`;
+    if (mensaje.includes("anadas_producto_variante_unica")) return "Este plato ya tiene una variante con ese nombre.";
   }
-  if (error.code === "23514" && /^No podés /.test(mensaje)) return mensaje;
+  if (error.code === "23514" && /^(No podés |Con más de una variante)/.test(mensaje)) return mensaje;
   if (error.code === "23514") {
     const tipo = mensaje.match(/Un producto de tipo (\w+)/)?.[1] as TipoProducto | undefined;
     if (tipo) return `${unProducto(tipo)} tiene una sola presentación, sin año.`;

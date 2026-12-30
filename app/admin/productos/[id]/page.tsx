@@ -80,7 +80,7 @@ async function Ficha({ params, searchParams, esEncargado }: { params: Promise<{ 
           href={(p) => (p === "datos" ? `/admin/productos/${producto.id}` : `/admin/productos/${producto.id}?pestana=${p}`)}
           pestanas={[
             { id: "datos", etiqueta: t.ficha.datos },
-            { id: "anadas", etiqueta: t.ficha.anadas(producto.anadas.length) },
+            { id: "anadas", etiqueta: producto.tipo === "comida" ? t.ficha.precios(producto.anadas.length) : t.ficha.anadas(producto.anadas.length) },
             { id: "codigos", etiqueta: t.ficha.codigos(producto.codigos_barras.length) },
           ]}
         />
@@ -110,7 +110,9 @@ async function Ficha({ params, searchParams, esEncargado }: { params: Promise<{ 
             </section>
           </div>
         )}
-        {pestana === "anadas" && <EditorAnadas productoId={producto.id} esVino={producto.tipo === "vino"} anadas={producto.anadas} />}
+        {pestana === "anadas" && (
+          <EditorAnadas productoId={producto.id} esVino={producto.tipo === "vino"} esComida={producto.tipo === "comida"} anadas={producto.anadas} />
+        )}
         {pestana === "codigos" && (
           <EditorCodigos productoId={producto.id} codigos={producto.codigos_barras.map((c) => c.codigo)} sugerido={leerCodigoPendiente(parametros.codigo) || null} />
         )}

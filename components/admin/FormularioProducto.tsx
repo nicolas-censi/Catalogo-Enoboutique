@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { guardarProducto, type EstadoProducto } from "@/app/admin/acciones-producto";
 import type { SeccionConSubsecciones } from "@/lib/admin/productos";
 import { nombreConSeccion } from "@/lib/admin/secciones";
@@ -54,6 +54,9 @@ export function FormularioProducto({
     ? { ...inicial, ...estado.valores, visible: estado.valores.visible === "on" }
     : inicial;
   const e = estado.errores;
+  // Spec 020: una comida no tiene bodega ni varietal.
+  const [tipo, setTipo] = useState(v.tipo);
+  const esComida = tipo === "comida";
 
   return (
     <form action={accion} className="grid max-w-3xl gap-4 md:grid-cols-2" noValidate>
@@ -64,6 +67,7 @@ export function FormularioProducto({
           name="tipo"
           defaultValue={v.tipo}
           key={`tipo-${v.tipo}`}
+          onChange={(ev) => setTipo(ev.target.value)}
           aria-invalid={!!e.tipo}
           aria-describedby={e.tipo ? "error-tipo" : undefined}
           className={control}
@@ -89,7 +93,7 @@ export function FormularioProducto({
         />
         <ErrorCampo id="error-nombre" mensaje={e.nombre} />
       </div>
-      <div className="flex flex-col gap-1">
+      <div className={esComida ? "hidden" : "flex flex-col gap-1"}>
         <label htmlFor="producto-bodega">{t.bodega}</label>
         <input id="producto-bodega" name="bodega" defaultValue={v.bodega} list="bodegas" autoComplete="off" placeholder={t.bodegaAyuda} className={control} />
         <datalist id="bodegas">
@@ -98,7 +102,7 @@ export function FormularioProducto({
           ))}
         </datalist>
       </div>
-      <div className="flex flex-col gap-1">
+      <div className={esComida ? "hidden" : "flex flex-col gap-1"}>
         <label htmlFor="producto-varietal">{t.varietal}</label>
         <input id="producto-varietal" name="varietal" defaultValue={v.varietal} className={control} />
       </div>

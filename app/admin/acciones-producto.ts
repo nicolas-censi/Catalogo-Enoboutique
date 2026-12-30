@@ -47,10 +47,13 @@ export async function guardarProducto(
   if (!datos) return { errores, error: null, guardado: false, valores };
 
   const supabase = await crearClienteServidor();
-  const bodega = await resolverBodega(supabase, (valores.bodega ?? "").trim());
+  // Spec 020: una comida no tiene bodega ni varietal.
+  const esComida = datos.tipo === "comida";
+  const bodega = esComida ? { id: null, error: null } : await resolverBodega(supabase, (valores.bodega ?? "").trim());
   if (bodega.error) return { errores: {}, error: bodega.error, guardado: false, valores };
   const fila = {
     ...datos,
+    varietal: esComida ? null : datos.varietal,
     bodega_id: bodega.id,
     seccion_id: UUID.test(valores.seccion ?? "") ? valores.seccion : null,
   };

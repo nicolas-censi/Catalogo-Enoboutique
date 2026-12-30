@@ -42,7 +42,7 @@ describe("validarAnada (CA-5)", () => {
   it("acepta una añada con año", () => {
     const r = validarAnada(base, "vino");
     expect(r.errores).toEqual({});
-    expect(r.datos).toEqual({ codigo_tango: "VIrut0015", descripcion_tango: "RUTINI MAL 2020", tipo: "con_anio", anio: 2020, precio: 47000, en_stock: true });
+    expect(r.datos).toEqual({ codigo_tango: "VIrut0015", descripcion_tango: "RUTINI MAL 2020", tipo: "con_anio", anio: 2020, precio: 47000, en_stock: true, variante: null });
   });
 
   it("una añada con año necesita un año válido", () => {
@@ -103,5 +103,56 @@ describe("código pendiente de asignar (spec 019, CA-2)", () => {
     const f = { q: "", seccion: "", estado: "" as const, codigo: "7790000000017" };
     expect(enlaceLista(f, { q: "rutini" })).toBe("/admin?q=rutini&codigo=7790000000017");
     expect(enlaceLista(f, { codigo: "" })).toBe("/admin");
+  });
+});
+
+describe("comidas (spec 020, CA-1 y CA-2)", () => {
+  it("Comida es un tipo de producto válido", () => {
+    expect(validarProducto({ tipo: "comida", nombre: "Empanadas de carne" }).datos?.tipo).toBe("comida");
+  });
+
+  it("una variante de comida no necesita código ni descripción de Tango y siempre va sin año", () => {
+    const r = validarAnada({ variante: " Docena ", precio: "27.000", tipo: "con_anio", anio: "2024", enStock: true }, "comida");
+    expect(r.errores).toEqual({});
+    expect(r.datos).toEqual({
+      codigo_tango: null,
+      descripcion_tango: null,
+      tipo: "sin_anada",
+      anio: null,
+      precio: 27000,
+      en_stock: true,
+      variante: "Docena",
+    });
+  });
+
+  it("si cargan un código de Tango en una comida, se guarda", () => {
+    expect(validarAnada({ variante: "Unidad", codigoTango: " PR0012 ", precio: "2500" }, "comida").datos?.codigo_tango).toBe("PR0012");
+  });
+
+  it("la variante es obligatoria cuando el plato ya tiene otra, y hasta 40 caracteres", () => {
+    expect(validarAnada({ variante: "", precio: "2500" }, "comida").errores).toEqual({});
+    expect(validarAnada({ variante: "", precio: "2500" }, "comida", { hayOtras: true }).errores.variante).toBe(
+      "Escribí el nombre de la variante (por ejemplo, Unidad o Docena).",
+    );
+    expect(validarAnada({ variante: "x".repeat(41), precio: "2500" }, "comida").errores.variante).toBe(
+      "El nombre de la variante puede tener hasta 40 caracteres.",
+    );
+  });
+
+  it("en los demás tipos la variante no se guarda y el código de Tango sigue siendo obligatorio", () => {
+    const r = validarAnada({ codigoTango: "", tipo: "sin_anada", variante: "Unidad", precio: "1000" }, "destilado");
+    expect(r.errores.codigoTango).toBe("Escribí el código de Tango.");
+    const ok = validarAnada({ codigoTango: "BA1", tipo: "sin_anada", variante: "Unidad", precio: "1000" }, "destilado");
+    expect(ok.datos?.variante).toBeNull();
+  });
+
+  it("traduce los errores de variantes de la base", async () => {
+    const { traducirError } = await import("@/lib/admin/errores");
+    expect(traducirError({ code: "23505", message: 'duplicate key value violates unique constraint "anadas_producto_variante_unica"' })).toBe(
+      "Este plato ya tiene una variante con ese nombre.",
+    );
+    expect(traducirError({ code: "23514", message: "Con más de una variante, cada una necesita un nombre." })).toBe(
+      "Con más de una variante, cada una necesita un nombre.",
+    );
   });
 });

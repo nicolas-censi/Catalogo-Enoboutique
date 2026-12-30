@@ -18,7 +18,8 @@ const botonPrincipal = claseBoton("principal");
 const sinErrores: EstadoAnada = { errores: {}, error: null, guardados: 0 };
 const numero = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 2 });
 
-export function etiquetaAnada(anada: Pick<AnadaAdmin, "tipo" | "anio">) {
+export function etiquetaAnada(anada: Pick<AnadaAdmin, "tipo" | "anio"> & { variante?: string | null }, esComida = false) {
+  if (esComida) return anada.variante ?? t.precioUnico;
   if (anada.tipo === "con_anio") return String(anada.anio);
   return anada.tipo === "sin_especificar" ? t.aRevisarAnio : t.sinAnio;
 }
@@ -64,11 +65,13 @@ function Campo({
 function FormularioAnada({
   productoId,
   esVino,
+  esComida = false,
   anada,
   alTerminar,
 }: {
   productoId: string;
   esVino: boolean;
+  esComida?: boolean;
   anada: AnadaAdmin | null;
   alTerminar?: () => void;
 }) {
@@ -80,11 +83,13 @@ function FormularioAnada({
   const [tipo, setTipo] = useState(anada?.tipo ?? (esVino ? "con_anio" : "sin_anada"));
   const e = estado.errores;
   const sufijo = anada?.id ?? "nueva";
+  // Después de un error, los campos muestran lo enviado (así no se pierde lo escrito).
+  const enviado = (campo: string, inicial: string) => estado.valores?.[campo] ?? inicial;
 
   return (
     <form
       action={accion}
-      aria-label={anada ? undefined : esVino ? t.agregarAnada : t.agregarPresentacion}
+      aria-label={anada ? undefined : esVino ? t.agregarAnada : esComida ? t.agregarPrecio : t.agregarPresentacion}
       key={estado.guardados}
       noValidate
       className="grid items-start gap-3 md:grid-cols-[repeat(5,minmax(0,1fr))_auto]"
@@ -106,22 +111,31 @@ function FormularioAnada({
       )}
       {esVino && tipo === "con_anio" && (
         <Campo nombre="anio" etiqueta={t.anio} error={e.anio} idError={`error-anio-${sufijo}`}>
-          {(p) => <input {...p} inputMode="numeric" defaultValue={anada?.anio ?? ""} />}
+          {(p) => <input {...p} inputMode="numeric" defaultValue={enviado("anio", anada?.anio != null ? String(anada.anio) : "")} />}
         </Campo>
       )}
-      <Campo nombre="codigoTango" etiqueta={t.codigoTango} error={e.codigoTango} idError={`error-codigo-${sufijo}`}>
-        {(p) => <input {...p} defaultValue={anada?.codigo_tango ?? ""} autoComplete="off" />}
-      </Campo>
-      <Campo nombre="descripcionTango" etiqueta={t.descripcionTango} idError={`error-desc-${sufijo}`}>
-        {(p) => <input {...p} defaultValue={anada?.descripcion_tango ?? ""} autoComplete="off" />}
-      </Campo>
+      {esComida && (
+        <Campo nombre="variante" etiqueta={t.variante} error={e.variante} idError={`error-variante-${sufijo}`}>
+          {(p) => <input {...p} defaultValue={enviado("variante", anada?.variante ?? "")} placeholder={t.varianteAyuda} maxLength={40} autoComplete="off" />}
+        </Campo>
+      )}
+      {!esComida && (
+        <Campo nombre="codigoTango" etiqueta={t.codigoTango} error={e.codigoTango} idError={`error-codigo-${sufijo}`}>
+          {(p) => <input {...p} defaultValue={enviado("codigoTango", anada?.codigo_tango ?? "")} autoComplete="off" />}
+        </Campo>
+      )}
+      {!esComida && (
+        <Campo nombre="descripcionTango" etiqueta={t.descripcionTango} idError={`error-desc-${sufijo}`}>
+          {(p) => <input {...p} defaultValue={enviado("descripcionTango", anada?.descripcion_tango ?? "")} autoComplete="off" />}
+        </Campo>
+      )}
       <Campo nombre="precio" etiqueta={t.precio} error={e.precio} idError={`error-precio-${sufijo}`}>
         {(p) => (
           <input
             {...p}
             inputMode="decimal"
             placeholder={t.precioAyuda}
-            defaultValue={anada?.precio != null ? numero.format(anada.precio) : ""}
+            defaultValue={enviado("precio", anada?.precio != null ? numero.format(anada.precio) : "")}
           />
         )}
       </Campo>
@@ -150,17 +164,17 @@ function FormularioAnada({
   );
 }
 
-function FilaAnada({ productoId, esVino, anada }: { productoId: string; esVino: boolean; anada: AnadaAdmin }) {
+function FilaAnada({ productoId, esVino, esComida, anada }: { productoId: string; esVino: boolean; esComida: boolean; anada: AnadaAdmin }) {
   const [modo, setModo] = useState<"ver" | "editar" | "borrar">("ver");
   const [error, setError] = useState<string | null>(null);
   const [borrando, iniciar] = useTransition();
-  const etiqueta = etiquetaAnada(anada);
+  const etiqueta = etiquetaAnada(anada, esComida);
 
   if (modo === "editar") {
     return (
       <li className="px-3 py-3 md:px-4">
         <span className="sr-only">{anada.codigo_tango}</span>
-        <FormularioAnada productoId={productoId} esVino={esVino} anada={anada} alTerminar={() => setModo("ver")} />
+        <FormularioAnada productoId={productoId} esVino={esVino} esComida={esComida} anada={anada} alTerminar={() => setModo("ver")} />
       </li>
     );
   }
@@ -203,16 +217,27 @@ function FilaAnada({ productoId, esVino, anada }: { productoId: string; esVino: 
   );
 }
 
-export function EditorAnadas({ productoId, esVino, anadas }: { productoId: string; esVino: boolean; anadas: AnadaAdmin[] }) {
+export function EditorAnadas({
+  productoId,
+  esVino,
+  esComida = false,
+  anadas,
+}: {
+  productoId: string;
+  esVino: boolean;
+  /** Spec 020: las comidas tienen variantes de precio con nombre, sin Tango. */
+  esComida?: boolean;
+  anadas: AnadaAdmin[];
+}) {
   return (
     <>
-      <ul aria-label={t.anadas} className="divide-y divide-linea rounded-xl border border-linea bg-superficie empty:hidden">
+      <ul aria-label={esComida ? t.precios : t.anadas} className="divide-y divide-linea rounded-xl border border-linea bg-superficie empty:hidden">
         {anadas.map((anada) => (
-          <FilaAnada key={anada.id} productoId={productoId} esVino={esVino} anada={anada} />
+          <FilaAnada key={anada.id} productoId={productoId} esVino={esVino} esComida={esComida} anada={anada} />
         ))}
       </ul>
-      <h3 className="mt-8 mb-3 font-semibold">{esVino ? t.agregarAnada : t.agregarPresentacion}</h3>
-      <FormularioAnada productoId={productoId} esVino={esVino} anada={null} />
+      <h3 className="mt-8 mb-3 font-semibold">{esVino ? t.agregarAnada : esComida ? t.agregarPrecio : t.agregarPresentacion}</h3>
+      <FormularioAnada productoId={productoId} esVino={esVino} esComida={esComida} anada={null} />
     </>
   );
 }
