@@ -26,6 +26,8 @@ export async function leerEstadoActual(cliente: Cliente): Promise<EstadoActual> 
       cliente
         .from("anadas")
         .select("codigo_tango, anio, precio, descripcion_tango, producto_id, productos(nombre, tipo)")
+        // Las variantes de comidas no vienen de Tango (spec 020): no tienen código.
+        .not("codigo_tango", "is", null)
         .order("codigo_tango")
         .range(d, h),
     ),
@@ -38,11 +40,11 @@ export async function leerEstadoActual(cliente: Cliente): Promise<EstadoActual> 
   return {
     primera: (aplicadas.count ?? 0) === 0,
     anadas: anadas.map((a) => ({
-      codigo: a.codigo_tango,
+      codigo: a.codigo_tango ?? "",
       productoId: a.producto_id,
       nombreProducto: a.productos?.nombre ?? "",
       tipoProducto: a.productos?.tipo ?? "vino",
-      descripcion: a.descripcion_tango,
+      descripcion: a.descripcion_tango ?? "",
       anio: a.anio,
       precio: a.precio,
     })),

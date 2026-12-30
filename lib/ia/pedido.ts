@@ -25,6 +25,8 @@ const NOMBRE_TIPO: Record<ProductoParaSugerir["tipo"], string> = {
   destilado: "destilado (bebida espirituosa)",
   aceite: "aceite de oliva",
   almacen: "producto de almacén gourmet",
+  // Las comidas no se piden a la IA (spec 020, CA-4); está para completar el tipo.
+  comida: "comida",
 };
 
 /** Arma el pedido con los datos permitidos y nada más (aunque el objeto traiga otros). */

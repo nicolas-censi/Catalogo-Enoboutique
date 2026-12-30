@@ -1,12 +1,14 @@
 # 020 – Diseño técnico
 
 ## Datos (migración)
-- `tipo_producto` suma el valor `comida`.
+- `tipo_producto` suma el valor `comida` (en una migración aparte: Postgres no deja usar
+  un valor nuevo de un enum en la misma transacción que lo agrega).
 - `anadas` suma la columna `variante text` (nombre de la variante de una comida; null en
   vinos y demás). Índice único parcial `(producto_id, lower(variante))` donde
   `variante is not null`.
-- `anadas.codigo_tango` pasa a admitir null **solo para comidas** (check con el tipo del
-  producto en el trigger de validación); sigue siendo único cuando está.
+- `anadas.codigo_tango` y `anadas.descripcion_tango` pasan a admitir null **solo para
+  comidas** (lo controla el trigger de validación); el código sigue siendo único cuando
+  está. Solo las comidas pueden tener `variante`.
 - El trigger `validar_presentacion_unica` deja pasar varias filas `sin_anada` para
   `comida` (sigue exigiendo `sin_anada`, sin año). Con más de una variante, todas deben
   tener nombre.

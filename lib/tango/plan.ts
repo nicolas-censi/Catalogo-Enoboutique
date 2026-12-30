@@ -16,7 +16,8 @@ export type EstadoActual = {
     codigo: string;
     productoId: string;
     nombreProducto: string;
-    tipoProducto: TipoProducto;
+    // "comida": una variante de comida a la que le cargaron un código de Tango (spec 020).
+    tipoProducto: TipoProducto | "comida";
     descripcion: string;
     anio: number | null;
     precio: number | null;

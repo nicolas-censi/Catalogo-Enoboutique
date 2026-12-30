@@ -18,6 +18,7 @@ function fila(producto: string, anio: number | null, campos: Partial<FilaCarta> 
     anada_tipo: anio === null ? "sin_especificar" : "con_anio",
     anio,
     precio: 10000,
+    variante: null,
     ...campos,
   };
 }

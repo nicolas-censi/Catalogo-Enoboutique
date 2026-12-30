@@ -1,6 +1,6 @@
 # 020 – Comidas en la carta (empanadas, picadas)
 
-**Estado:** En revisión
+**Estado:** Aprobada (2026-12-30)
 
 ## Objetivo
 Sumar a la carta los platos que se sirven en el local (empanadas, picadas y similares),
@@ -56,7 +56,7 @@ por docena). Van en una sección propia que el encargado crea y ordena como cual
 - Alérgenos o apto celíacos.
 
 ## Preguntas abiertas
-- [ ] ¿La pestaña se llama "Precios" o "Variantes"? Propuesta: **Precios**.
+- [x] ¿La pestaña se llama "Precios" o "Variantes"? → **Precios**.
 
 ## Ideas para más adelante
 - Marcar platos como "Apto celíacos" o "Vegetariano".
